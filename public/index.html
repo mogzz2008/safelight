@@ -79,7 +79,9 @@
           <div class="map-block" id="map-block" hidden>
             <h3>The pin, without a street address</h3>
             <p class="map-copy" id="map-copy"></p>
-            <canvas id="rangefinder" class="no-select" width="480" height="360" role="img" aria-label="A rangefinder view of the stored coordinate and nearby public landmarks."></canvas>
+            <div class="rangefinder-wrap">
+              <canvas id="rangefinder" class="no-select" width="640" height="640" role="img" aria-label="A rangefinder view of the stored coordinate and nearby public landmarks."></canvas>
+            </div>
             <p class="coord" id="coord"></p>
           </div>
 
@@ -100,7 +102,7 @@
 
           <div class="export-block">
             <button type="button" class="primary" id="export-btn">Download a clean copy</button>
-            <p class="export-note" id="export-note">Without redaction marks, the picture itself is kept bit-for-bit and only the metadata is cut out. If you burn or diffuse, the clean copy is re-encoded so those marks stay put.</p>
+            <p class="export-note" id="export-note">Without redaction marks, the picture itself is kept bit-for-bit and only the metadata is cut out.</p>
             <div class="clean-check" id="clean-check" hidden>
               <h3 id="clean-title">Clean copy check</h3>
               <p id="clean-body"></p>

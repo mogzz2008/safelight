@@ -20,6 +20,7 @@ const dur = (f) => parseFloat(sh('ffprobe', ['-v', 'error', '-show_entries', 'fo
 
 mkdirSync(`${W}/a`, { recursive: true });
 mkdirSync(`${W}/c`, { recursive: true });
+mkdirSync(`${W}/dl`, { recursive: true });
 rmSync(FR, { recursive: true, force: true });
 mkdirSync(FR, { recursive: true });
 
@@ -69,6 +70,8 @@ await page.evaluate(() => {
   document.fonts && document.fonts.ready;
 });
 await page.evaluate(() => document.fonts.ready);
+const dl = await page.createCDPSession();
+await dl.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: `${W}/dl` });
 
 await page.addStyleTag({ content: `#vc{position:fixed;left:0;top:0;width:26px;height:26px;z-index:9999;pointer-events:none;transform:translate(-100px,-100px);transition:none}
 #vc svg{filter:drop-shadow(0 3px 6px rgba(0,0,0,.65))} #vc.down svg{transform:scale(.82);transform-origin:4px 4px;transition:transform .08s}
@@ -160,6 +163,30 @@ const h = {
     return r && r.verdict === v && document.getElementById('headline') && document.getElementById('headline').textContent !== 'Looking…';
   }, { timeout: 10000 }, verdict),
   exportClean: () => page.evaluate(() => window.__safelight.exportClean({ download: false })),
+  dragRedact: async (fx0, fy0, fx1, fy1, ms = 1600) => {
+    await page.waitForSelector('#redact', { visible: true, timeout: 6000 });
+    const box = await page.$eval('#photo', (n) => {
+      const r = n.getBoundingClientRect();
+      return { x: r.left, y: r.top, w: r.width, h: r.height };
+    });
+    const x0 = box.x + box.w * fx0;
+    const y0 = box.y + box.h * fy0;
+    const x1 = box.x + box.w * fx1;
+    const y1 = box.y + box.h * fy1;
+    await glide(x0, y0, 520);
+    await page.mouse.down();
+    await sleep(90);
+    const steps = Math.max(12, Math.round(ms / 16));
+    for (let i = 1; i <= steps; i += 1) {
+      const k = i / steps;
+      const e = k < 0.5 ? 4 * k * k * k : 1 - ((-2 * k + 2) ** 3) / 2;
+      await page.mouse.move(x0 + (x1 - x0) * e, y0 + (y1 - y0) * e);
+      await sleep(ms / steps);
+    }
+    await sleep(80);
+    await page.mouse.up();
+    await sleep(200);
+  },
   endCard: () => page.evaluate(() => {
     const vc = document.getElementById('vc');
     if (vc) vc.style.display = 'none';

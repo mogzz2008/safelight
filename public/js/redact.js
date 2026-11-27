@@ -1,7 +1,8 @@
 // On-image redaction. Marks stay on a separate canvas until export bakes them in.
 
-export function createRedaction(canvas) {
+export function createRedaction(canvas, options = {}) {
   const ctx = canvas.getContext('2d');
+  const onChange = options.onChange;
   const strokes = [];
   let current = null;
   let tool = 'bar'; // bar | pixel
@@ -63,6 +64,7 @@ export function createRedaction(canvas) {
     strokes.push(current);
     current = null;
     redraw();
+    if (onChange) onChange();
   }
 
   function drawStroke(s, preview) {
@@ -98,12 +100,14 @@ export function createRedaction(canvas) {
   function undo() {
     strokes.pop();
     redraw();
+    if (onChange) onChange();
   }
 
   function clear() {
     strokes.length = 0;
     current = null;
     redraw();
+    if (onChange) onChange();
   }
 
   function hasMarks() {

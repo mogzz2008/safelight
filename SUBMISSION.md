@@ -12,7 +12,7 @@
 - **Theme / tracks:** no separate tracks. Build a working prototype that helps people, communities, or systems stay safer (cybersecurity, privacy, scam awareness, safer communities, emergency readiness, trustworthy information, and similar). Name the intended user, the situation or risk, and the practical improvement.
 - **Judging (four equally weighted criteria, scored 1–5):** Safety Benefit · Practical Functionality · Trust & Responsible Design · Clarity & User Experience. Ties: Safety Benefit, then Practical Functionality, then comparative review.
 - **Required:** completed Devpost project page (name, short pitch, all team members); explanation of the problem, solution, technologies, challenges, and what you learned; a working demo link, downloadable build, or recorded walkthrough with simple setup instructions; screenshots; a source-code or project-file link plus credits for libraries, datasets, assets, AI assistance, and pre-existing work. Include **one example of the safer outcome** and **one limitation**. Use synthetic examples. Do not expose private data, credentials, or live vulnerabilities. A short demo video of **about 2–3 minutes is encouraged but optional**.
-- **Video:** `demo.mp4` runs **1:45.8** (within the requested ~1:30–2:00 punchy cut; the 2–3 minute length is encouraged, not required). TTS narration is not restricted.
+- **Video:** `demo.mp4` runs **1:48.5** (within the requested ~1:30–2:00 punchy cut; the 2–3 minute length is encouraged, not required). TTS narration is not restricted.
 
 ## Links (to fill in after approval)
 
@@ -83,18 +83,18 @@ English UI. JPEG, PNG, and WebP only; iPhone HEIC and PDF are not scanned (expor
 ---
 ## Video narration script (as recorded in demo.mp4, en-US-AndrewNeural +8%)
 
-See `video/scenes.mjs`. Scenes: hook → sidewalk listing and rangefinder → hidden preview on the cropped photo → clean-copy export → already-clean example → trust and limits → end card. Runtime **1:45.8**.
+See `video/scenes.mjs`. Scenes: hook → sidewalk listing and rangefinder → hidden preview on the cropped photo → live burn-a-bar redaction and re-encoded clean copy → trust and limits → end card. Runtime **1:48.5**.
 
 ## Screenshots (`docs/screenshots/`)
 
-01-hero · 02-listing-verdict · 03-listing-rangefinder · 04-listing-clean-copy · 05-crop-hidden-preview · 06-device-traces · 07-already-clean · 08-trust · 09-mobile-hero · 10-mobile-listing · 11-tablet-crop
+01-hero · 02-listing-verdict · 03-listing-rangefinder · 04-listing-clean-copy · 05-crop-hidden-preview · 06-device-traces · 07-already-clean · 08-trust · 09-mobile-hero · 10-mobile-listing · 11-tablet-crop · 12-crop-redaction
 
 ## Pre-submit checklist
 
 - [x] Rules verified (overview, rules, and official schedule): student, 18+, solo OK, US OK, cash prize, deadline Dec 9
 - [x] Mohammad is an enrolled student and 18+ (age of majority in NY)
-- [x] `npm run check`: lint 0 warnings · 19/19 unit · 23/23 browser checks
-- [x] demo.mp4: 1280×720, 30 fps, H.264 High yuv420p, AAC 48 kHz stereo, 1:45.8, 0 decode errors, end card held through the last frame
+- [x] `npm run check`: lint 0 warnings · 20/20 unit · 29/29 browser checks
+- [x] demo.mp4: 1280×720, 30 fps, H.264 High yuv420p, AAC 48 kHz stereo, 1:48.5, 0 decode errors, end card held through the last frame
 - [ ] (approval) Create GitHub repo `safelight`, push, and enable Pages from `public/` (workflow included)
 - [ ] (approval) Upload demo.mp4 to YouTube (public or unlisted)
 - [ ] (approval) Register on safespace-hacks.devpost.com and submit with the copy above, screenshots, repo, demo and video links; team = Mohammad (solo). Keep judging links working through December 14, 2026.

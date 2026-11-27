@@ -3,7 +3,7 @@ import { describeNearest, nearestLandmark } from './geo.js';
 import { assess, tracesLabel } from './risk.js';
 import { startAtmosphere, setMood } from './atmosphere.js';
 import { arm, initMuteFromStorage, isMuted, playClean, playDevelop, playShutter, playSoft, playTick, playWarn, setMuted } from './audio.js';
-import { mountMap, setMapState } from './mapvis.js';
+import { getCompassMetrics, mountMap, setMapState } from './mapvis.js';
 import { createRedaction } from './redact.js';
 
 const $ = (id) => document.getElementById(id);
@@ -22,6 +22,18 @@ const state = {
 };
 
 let redact;
+
+const NOTE_CLEAN = 'Without redaction marks, the picture itself is kept bit-for-bit and only the metadata is cut out.';
+const NOTE_MARKED = 'Because you added marks, the clean copy will be re-encoded so those marks stay in the picture.';
+
+function updateExportNote() {
+  const note = $('export-note');
+  if (!note) return;
+  const marked = redact && redact.hasMarks();
+  note.textContent = marked ? NOTE_MARKED : NOTE_CLEAN;
+  note.dataset.mode = marked ? 're-encode' : 'lossless';
+}
+
 
 function rememberUrl(url) {
   state.objectUrls.push(url);
@@ -139,6 +151,7 @@ async function present(bytes, fileName, report, parsed) {
   frame.classList.add('is-developing');
   revokeAll();
   if (redact) redact.clear();
+  updateExportNote();
 
   const blob = new Blob([bytes], { type: mimeFor(parsed.format) });
   const url = rememberUrl(URL.createObjectURL(blob));
@@ -379,7 +392,7 @@ async function init() {
   initMuteFromStorage();
   updateMuteButton();
   mountMap($('rangefinder'));
-  redact = createRedaction($('redact'));
+  redact = createRedaction($('redact'), { onChange: updateExportNote });
   await loadData();
   renderSamples();
   bindDrop();
@@ -402,6 +415,8 @@ async function init() {
     hasMarks: () => redact.hasMarks(),
     syncPhotoLayer,
     setAutoScroll: (v) => { state.autoScroll = Boolean(v); },
+    getCompassMetrics,
+    updateExportNote,
     ready: true,
   };
 }

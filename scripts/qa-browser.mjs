@@ -118,6 +118,47 @@ try {
   check('listing shows the rangefinder and a stored coordinate', listing.map && /40\./.test(listing.coord) && /73\./.test(listing.coord), listing.coord);
   check('findings cards are not text-selectable', listing.selectFinding === 'none' && listing.selectMap === 'none', `${listing.selectFinding},${listing.selectMap}`);
   check('address policy is stated on the listing result', /does not turn the pin into a street address/i.test(listing.summary));
+
+  const compass = await page.evaluate(() => {
+    const canvas = document.getElementById('rangefinder');
+    const wrap = canvas.closest('.rangefinder-wrap');
+    const coord = document.getElementById('coord');
+    const cs = getComputedStyle(canvas);
+    const ws = wrap ? getComputedStyle(wrap) : null;
+    const cr = canvas.getBoundingClientRect();
+    const cor = coord.getBoundingClientRect();
+    const m = window.__safelight.getCompassMetrics();
+    const body = document.body.innerText;
+    const disclaimer = 'Without redaction marks, the picture itself is kept bit-for-bit';
+    let count = 0;
+    let from = 0;
+    while (from <= body.length) {
+      const i = body.indexOf(disclaimer, from);
+      if (i < 0) break;
+      count += 1;
+      from = i + disclaimer.length;
+    }
+    return {
+      overflowCanvas: cs.overflow,
+      overflowWrap: ws ? ws.overflow : 'missing',
+      radius: cs.borderRadius,
+      gap: +(cor.top - cr.bottom).toFixed(1),
+      square: Math.abs(cr.width - cr.height) < 2,
+      metrics: m,
+      fit: m && m.south < m.height - 8 && m.north > 8 && (m.cy + m.plate) < m.height - 8 && (m.cy - m.plate) > 8,
+      disclaimerCount: count,
+      noteCount: document.querySelectorAll('.export-note').length,
+    };
+  });
+  check('rangefinder wrap is visible and not circle-clipped',
+    compass.overflowWrap === 'visible' && (compass.radius === '0px' || compass.radius === '0') && compass.square,
+    JSON.stringify({ overflowWrap: compass.overflowWrap, radius: compass.radius, square: compass.square, gap: compass.gap }));
+  check('compass plate and labels fit fully inside the canvas',
+    Boolean(compass.fit) && compass.metrics && compass.metrics.south < compass.metrics.height - 8,
+    JSON.stringify(compass.metrics));
+  check('disclaimer paragraph appears only once',
+    compass.disclaimerCount === 1 && compass.noteCount === 1,
+    `text=${compass.disclaimerCount} nodes=${compass.noteCount}`);
   await shot(page, '02-listing-verdict');
 
   await page.evaluate(() => {
@@ -152,6 +193,69 @@ try {
     document.getElementById('thumb-block').scrollIntoView({ block: 'center', behavior: 'instant' });
   });
   await shot(page, '05-crop-hidden-preview');
+
+  const cropDisc = await page.evaluate(() => {
+    const body = document.body.innerText;
+    const phrase = 'Without redaction marks, the picture itself is kept bit-for-bit';
+    let count = 0;
+    let from = 0;
+    while (from <= body.length) {
+      const i = body.indexOf(phrase, from);
+      if (i < 0) break;
+      count += 1;
+      from = i + phrase.length;
+    }
+    const notes = [...document.querySelectorAll('.export-note')];
+    const btn = document.getElementById('export-btn').getBoundingClientRect();
+    const above = notes.some((n) => n.getBoundingClientRect().bottom <= btn.top + 1);
+    return { count, noteCount: notes.length, above, text: notes[0] ? notes[0].textContent : '' };
+  });
+  check('crop view has one disclaimer and none above the download button',
+    cropDisc.count === 1 && cropDisc.noteCount === 1 && cropDisc.above === false,
+    JSON.stringify(cropDisc));
+
+  await page.evaluate(() => {
+    document.activeElement?.blur();
+    document.getElementById('frame').scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
+  await page.click('#tool-bar');
+  const photoBox = await page.$eval('#photo', (n) => {
+    const r = n.getBoundingClientRect();
+    return { x: r.left, y: r.top, w: r.width, h: r.height };
+  });
+  const ax = photoBox.x + photoBox.w * 0.34;
+  const ay = photoBox.y + photoBox.h * 0.82;
+  const bx = photoBox.x + photoBox.w * 0.66;
+  const by = photoBox.y + photoBox.h * 0.89;
+  await page.mouse.move(ax, ay);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i += 1) {
+    const k = i / 10;
+    await page.mouse.move(ax + (bx - ax) * k, ay + (by - ay) * k);
+  }
+  await page.mouse.up();
+  await new Promise((r) => setTimeout(r, 250));
+  const marked = await page.evaluate(() => {
+    const note = document.getElementById('export-note');
+    const phrase = 'Without redaction marks, the picture itself is kept bit-for-bit';
+    return {
+      has: window.__safelight.hasMarks(),
+      mode: note.dataset.mode,
+      text: note.textContent,
+      bitForBitStillPresent: document.body.innerText.includes(phrase),
+      noteCount: document.querySelectorAll('.export-note').length,
+    };
+  });
+  check('burning a bar updates the export note to re-encode and drops the bit-for-bit sentence',
+    marked.has && marked.mode === 're-encode' && /re-encoded/i.test(marked.text) && marked.bitForBitStillPresent === false && marked.noteCount === 1,
+    JSON.stringify(marked));
+  const redacted = await page.evaluate(async () => window.__safelight.exportClean({ download: false }));
+  check('redacted clean copy of the crop is clean', redacted && redacted.verdict === 'clean', JSON.stringify(redacted && { verdict: redacted.verdict }));
+  await page.evaluate(() => {
+    document.activeElement?.blur();
+    document.getElementById('thumb-block').scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
+  await shot(page, '12-crop-redaction');
 
   await loadSample(page, 'device');
   const device = await page.evaluate(() => {

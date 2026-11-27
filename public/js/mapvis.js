@@ -6,6 +6,33 @@ let ctx;
 let state = null;
 let raf = 0;
 let reduce = false;
+let lastLayout = null;
+
+/** Layout that keeps the plate, ticks, and N/E/S/W labels inside the canvas. */
+export function compassLayout(w, h) {
+  const size = Math.min(w, h);
+  const pad = Math.max(36, size * 0.12);
+  const cx = w / 2;
+  const cy = h / 2;
+  const radius = Math.max(0, size / 2 - pad);
+  return {
+    width: w,
+    height: h,
+    cx,
+    cy,
+    radius,
+    pad,
+    plate: radius + 18,
+    north: cy - radius - 14,
+    south: cy + radius + 16,
+    east: cx + radius + 14,
+    west: cx - radius - 14,
+  };
+}
+
+export function getCompassMetrics() {
+  return lastLayout;
+}
 
 export function mountMap(target) {
   canvas = target;
@@ -43,9 +70,14 @@ function draw(t) {
   if (!canvas || !ctx) return;
   const { w, h } = resize();
   ctx.clearRect(0, 0, w, h);
-  const cx = w / 2;
-  const cy = h / 2 + 4;
-  const radius = Math.min(w, h) * 0.42;
+  if (!w || !h || w < 40 || h < 40) {
+    lastLayout = null;
+    return;
+  }
+  const layout = compassLayout(w, h);
+  lastLayout = layout;
+  const { cx, cy, radius } = layout;
+  if (radius < 8) return;
 
   // glass plate
   ctx.fillStyle = '#14110e';

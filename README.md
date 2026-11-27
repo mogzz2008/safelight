@@ -40,10 +40,10 @@ No build step and no runtime dependencies. The site is plain HTML, CSS, and ES m
 
 ## Quality
 
-- 19 unit and data tests (`node --test`)
+- 20 unit and data tests (`node --test`)
 - ESLint with 0 warnings
-- 23 headless-Chrome end-to-end checks (desktop, tablet, and mobile; zero application console errors; no requests leave the origin)
-- Demo video: `demo.mp4` (1280×720, 30 fps, H.264 High yuv420p, AAC 48 kHz stereo)
+- 29 headless-Chrome end-to-end checks (desktop, tablet, and mobile; unique disclaimer; unclipped compass; live redaction updates the export note; zero application console errors; no requests leave the origin)
+- Demo video: `demo.mp4` (1:48.5, 1280×720, 30 fps, H.264 High yuv420p, AAC 48 kHz stereo, opaque end card through the last frame)
 
 ## License
 
