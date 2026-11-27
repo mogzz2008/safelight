@@ -1,0 +1,6 @@
+node_modules/
+video/work/
+data-raw/*.json
+data-raw/*.geojson
+*.log
+.DS_Store

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Safelight">
+  <rect width="64" height="64" rx="14" fill="#0a0908"/>
+  <rect x="30" y="6" width="4" height="10" rx="1" fill="#c9a066"/>
+  <path d="M18 22c0-8 6-14 14-14s14 6 14 14v4H18z" fill="#e8a14a"/>
+  <path d="M20 26h24v4c0 8-5 16-12 18-7-2-12-10-12-18z" fill="#ffb65a"/>
+  <circle cx="32" cy="34" r="6" fill="#fff3d4" opacity="0.9"/>
+</svg>

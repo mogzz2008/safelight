@@ -1,0 +1,48 @@
+{
+  "asOf": "2026-11-27",
+  "sources": [
+    {
+      "name": "NYC Parks Properties",
+      "id": "enfh-gkve",
+      "url": "https://data.cityofnewyork.us/Environment/Parks-Properties/enfh-gkve",
+      "publisher": "NYC Department of Parks and Recreation",
+      "usedFor": "Public park, playground, and plaza centroids so a GPS pin can be described as near a public landmark — never as a street address."
+    }
+  ],
+  "landmarkCount": 1641,
+  "policy": "Safelight never reverse-geocodes a coordinate to a street address. Only public landmarks are used for orientation.",
+  "samples": {
+    "generated": "2026-11-27",
+    "notice": "All sample photos are synthetic illustrations. GPS pins are planted on public plazas or omitted. The yard-sale sign uses a fake address clearly marked SAMPLE.",
+    "items": [
+      {
+        "id": "listing",
+        "file": "samples/sidewalk-listing.jpg",
+        "title": "The sidewalk listing",
+        "tease": "A chair on the curb. The photo looks harmless.",
+        "planted": "GPS planted at Union Square Park, a public plaza in Manhattan. No real home is shown."
+      },
+      {
+        "id": "crop",
+        "file": "samples/the-crop.jpg",
+        "title": "The crop that was not enough",
+        "tease": "The address was cropped out of the frame. The file kept a preview.",
+        "planted": "Synthetic yard-sale sign uses the fake address “12 Demo Court,” marked SAMPLE. The hidden thumbnail is the uncropped illustration."
+      },
+      {
+        "id": "device",
+        "file": "samples/device-traces.jpg",
+        "title": "Only the camera details",
+        "tease": "No pin, no preview — just a phone model and a time.",
+        "planted": "No GPS and no thumbnail. Device tags are synthetic."
+      },
+      {
+        "id": "clean",
+        "file": "samples/already-clean.jpg",
+        "title": "Already clean",
+        "tease": "A still life with nothing tucked in the file.",
+        "planted": "Saved as a plain JPEG with no Exif segment."
+      }
+    ]
+  }
+}

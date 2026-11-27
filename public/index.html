@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Safelight shows the hidden location, preview, and camera traces still inside a photo, then builds a clean copy on your device. Nothing is uploaded.">
+  <title>Safelight — see what your photo still remembers</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="atmosphere" aria-hidden="true"></canvas>
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="brand">
+      <img src="favicon.svg" width="40" height="40" alt="">
+      <div>
+        <p class="logo">Safelight</p>
+        <p class="tag">See what your photo still remembers</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <p class="privacy-pill" id="privacy-pill">Stays on this device</p>
+      <button type="button" id="mute-btn" aria-pressed="false" title="Toggle sound (M)">Sound on</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="hero">
+      <p class="kicker">A last look before a photo leaves your phone</p>
+      <h1>You cropped the address out.<br>The file may not have.</h1>
+      <p class="lede">
+        Phones tuck GPS coordinates, camera serials, and sometimes a hidden preview into the file.
+        Safelight develops those traces here, in your browser, then lets you download a copy that no longer carries them.
+      </p>
+
+      <div id="drop" class="drop no-select" tabindex="0" role="button" aria-label="Drop a photo or press enter to choose one. Files never leave this browser.">
+        <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/*" hidden>
+        <div class="film-corners" aria-hidden="true"></div>
+        <p class="drop-kicker">Drop a JPEG, PNG, or WebP</p>
+        <p class="drop-title">It never leaves this browser</p>
+        <p class="drop-hint">Or click to choose a file · you can also paste</p>
+      </div>
+
+      <p class="sample-label" id="samples-label">Or try a synthetic example — no real homes, no real names</p>
+      <div class="samples no-select" id="samples" role="list" aria-labelledby="samples-label"></div>
+    </section>
+
+    <section class="stage" id="stage" hidden>
+      <div class="stage-grid">
+        <div class="well no-select">
+          <div class="well-toolbar">
+            <p class="file-chip" id="file-chip">Photo</p>
+            <div class="tools" role="toolbar" aria-label="Redaction tools">
+              <button type="button" id="tool-bar" class="tool is-on" aria-pressed="true">Burn a bar</button>
+              <button type="button" id="tool-pixel" class="tool" aria-pressed="false">Diffuse</button>
+              <button type="button" id="undo-btn">Undo</button>
+              <button type="button" id="clear-redact">Clear marks</button>
+            </div>
+          </div>
+          <div class="frame" id="frame">
+            <img id="photo" alt="The photo you opened, shown only on this device">
+            <canvas id="redact" class="no-select" width="100" height="100" aria-label="Redaction layer. Drag to cover details in the pixels."></canvas>
+            <div id="develop" class="develop" aria-hidden="true"></div>
+          </div>
+          <p class="well-note">Cover faces, signs, or anything in the pixels yourself. Safelight cannot see those automatically.</p>
+        </div>
+
+        <div class="report" id="report">
+          <p class="kicker" id="verdict-kicker">Traces in this file</p>
+          <h2 id="headline">Looking…</h2>
+          <p class="summary" id="summary"></p>
+          <p class="sample-note" id="sample-note" hidden></p>
+          <p class="trace-count" id="trace-count"></p>
+          <ol class="findings" id="findings"></ol>
+
+          <div class="map-block" id="map-block" hidden>
+            <h3>The pin, without a street address</h3>
+            <p class="map-copy" id="map-copy"></p>
+            <canvas id="rangefinder" class="no-select" width="480" height="360" role="img" aria-label="A rangefinder view of the stored coordinate and nearby public landmarks."></canvas>
+            <p class="coord" id="coord"></p>
+          </div>
+
+          <div class="thumb-block" id="thumb-block" hidden>
+            <h3>Hidden preview vs. the cropped photo</h3>
+            <p>If you cropped or covered something later, this tucked-away preview can still show the original scene.</p>
+            <div class="thumb-row no-select">
+              <figure>
+                <img id="thumb-img" alt="Embedded preview stored in the file metadata">
+                <figcaption>Hidden preview</figcaption>
+              </figure>
+              <figure>
+                <img id="thumb-main" alt="The visible cropped photo">
+                <figcaption>What you see now</figcaption>
+              </figure>
+            </div>
+          </div>
+
+          <div class="export-block">
+            <button type="button" class="primary" id="export-btn">Download a clean copy</button>
+            <p class="export-note" id="export-note">Without redaction marks, the picture itself is kept bit-for-bit and only the metadata is cut out. If you burn or diffuse, the clean copy is re-encoded so those marks stay put.</p>
+            <div class="clean-check" id="clean-check" hidden>
+              <h3 id="clean-title">Clean copy check</h3>
+              <p id="clean-body"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust" id="trust">
+      <div class="trust-grid">
+        <article>
+          <h2>What this is for</h2>
+          <p>People share a listing, a bruise, a protest, a child’s afternoon, a ticket. The picture looks cropped and careful. The file can still remember exactly where the camera was standing, which phone took it, or what used to sit at the edge of the frame.</p>
+          <p>Safelight is for that last look: see the traces, cover what you need to cover, and keep a copy that no longer carries the hidden data.</p>
+        </article>
+        <article>
+          <h2>What it will not do</h2>
+          <ul>
+            <li>It never uploads your photo. There is no account and no server.</li>
+            <li>It will not turn a GPS pin into a street address. That would make a leak more explicit. Nearby public landmarks are used only as orientation.</li>
+            <li>It cannot automatically find faces, license plates, documents, or street signs in the pixels. Use the burn or diffuse tools for those.</li>
+            <li>It is not a guarantee of anonymity, and it is not a substitute for advice about legal evidence. If a photo needs to stay intact for an investigation, do not strip it until someone who should decide that says so.</li>
+            <li>iPhone HEIC and PDF files are not scanned here. Export a JPEG first.</li>
+          </ul>
+        </article>
+        <article>
+          <h2>Data and credits</h2>
+          <p>Public landmark points come from the official <a href="https://data.cityofnewyork.us/Environment/Parks-Properties/enfh-gkve">NYC Parks Properties</a> dataset (identifier enfh-gkve), retrieved November 27, 2026, plus a short list of well-known public places. Hours and temporary closures are not included.</p>
+          <p>The four example photos are synthetic illustrations. Their GPS pins, if any, are planted on public plazas. The yard-sale sign uses the fake address “12 Demo Court,” marked SAMPLE.</p>
+          <p>Built solo for SafeSpace Hacks by Mohammad Hoque. MIT licensed. Official Parks data remains the work of the City of New York.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
